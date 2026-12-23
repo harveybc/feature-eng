@@ -15,7 +15,8 @@ setup(
             'oracle_labels=app.plugins.oracle_labels:Plugin',
             'direction_labels=app.plugins.direction_labels:Plugin',
             'ssa=app.plugins.ssa:Plugin',
-            'fft=app.plugins.fft:Plugin'
+            'fft=app.plugins.fft:Plugin',
+            'mention_counts=app.plugins.mention_counts:Plugin'
         ]
     },
     install_requires=[

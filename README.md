@@ -75,6 +75,25 @@ declared in [`setup.py`](setup.py):
 | `direction_labels` | [`app/plugins/direction_labels.py`](app/plugins/direction_labels.py) | Binary long/short direction labels via ATR-based TP/SL path scanning; matches the `direction_ideal_oracle` logic in prediction_provider |
 | `ssa` | [`app/plugins/ssa.py`](app/plugins/ssa.py) | Registered but non-functional: the class has no `process()` method (see Limitations) |
 | `fft` | [`app/plugins/fft.py`](app/plugins/fft.py) | Registered but non-functional: the class has no `process()` method (see Limitations) |
+| `mention_counts` | [`app/plugins/mention_counts.py`](app/plugins/mention_counts.py) | One `mention_count` column: posts mentioning an asset on the previous day, from the [AssetFeed API](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=feature-eng) (online, needs `ASSETFEED_API_KEY`; see below) |
+
+### mention_counts
+
+This plugin calls a web API, so a run is not reproducible from the input file
+alone: keep the output CSV if you need the same numbers again. Set
+`ASSETFEED_API_KEY`, then:
+
+```bash
+python app/main.py --plugin mention_counts --input_file recent_ohlc.csv \
+    --output_file with_mentions.csv --mention_class forex --mention_identifier EUR-USD \
+    --column_roles_migration LEGACY_ALL_COLUMNS_ARE_FEATURES
+```
+
+On the free AssetFeed plan, history covers 7 days. The newest day can be two days old,
+so use it on recent bars, not on the long historical datasets. `--mention_days`
+(3, 7, 14, 30, 90, 180 or 365, default 7) asks for a longer window. A rejected or used-up key stops the run with the reason. A row gets the
+count of the previous day (`--mention_lag_days 2` for two days back); rows with
+no count are written as `-1`.
 
 Around the core pipeline the repository also carries current working scripts:
 
